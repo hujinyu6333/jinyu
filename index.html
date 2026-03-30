@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>金宇 — PPT定制设计师</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@100;300;400;500;700;900&display=swap');
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --text-primary: #1d1d1f;
+      --text-secondary: #86868b;
+      --text-tertiary: #6e6e73;
+      --bg-primary: #fbfbfd;
+      --bg-dark: #000000;
+      --accent: #0071e3;
+      --accent-hover: #0077ED;
+      --card-bg: #f5f5f7;
+    }
+
+    html { font-size: 16px; }
+
+    body {
+      font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--text-primary);
+      background: var(--bg-primary);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ===== Custom Cursor ===== */
+    .cursor-dot {
+      width: 8px; height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 99999;
+      transform: translate(-50%, -50%);
+      transition: width 0.3s, height 0.3s, background 0.3s;
+    }
+    .cursor-ring {
+      width: 40px; height: 40px;
+      border: 1.5px solid rgba(0, 113, 227, 0.4);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 99998;
+      transform: translate(-50%, -50%);
+      transition: width 0.25s, height 0.25s, border-color 0.25s;
+    }
+    .cursor-dot.hover { width: 50px; height: 50px; background: rgba(0,113,227,0.15); mix-blend-mode: difference; }
+    .cursor-ring.hover { width: 60px; height: 60px; border-color: transparent; }
+
+    /* ===== Loading Screen ===== */
+    .loader {
+      position: fixed; inset: 0; z-index: 100000;
+      background: #000;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      transition: opacity 0.6s, visibility 0.6s;
+    }
+    .loader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .loader-text {
+      font-size: 3rem; font-weight: 900;
+      background: linear-gradient(90deg, #0071e3, #40a9ff, #0071e3);
+      background-size: 200% 100%;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: loaderShimmer 1.5s ease infinite;
+    }
+    .loader-bar {
+      width: 120px; height: 2px; background: #1a1a1a;
+      margin-top: 2rem; border-radius: 2px; overflow: hidden;
+    }
+    .loader-bar-inner {
+      width: 0%; height: 100%;
+      background: linear-gradient(90deg, #0071e3, #40a9ff);
+      border-radius: 2px;
+      animation: loaderProgress 1.8s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+    }
+    @keyframes loaderShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    @keyframes loaderProgress { to { width: 100%; } }
+
+    /* ===== Progress Bar ===== */
+    .progress-bar {
+      position: fixed; top: 0; left: 0; height: 3px;
+      background: linear-gradient(90deg, #0071e3, #40a9ff, #00d4ff);
+      z-index: 10001; width: 0%;
+      transition: none;
+      box-shadow: 0 0 10px rgba(0,113,227,0.5);
+    }
+
+    /* ===== Navigation ===== */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      background: rgba(251, 251, 253, 0.8);
+      border-bottom: 0.5px solid rgba(0, 0, 0, 0.08);
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      transform: translateY(-100%);
+    }
+    nav.visible { transform: translateY(0); }
+    nav.scrolled { background: rgba(251, 251, 253, 0.92); }
+    .nav-inner {
+      max-width: 1200px; margin: 0 auto; padding: 0 2rem;
+      height: 52px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo { font-size: 1.1rem; font-weight: 700; color: var(--text-primary); letter-spacing: 0.02em; }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      text-decoration: none; color: var(--text-secondary); font-size: 0.8rem;
+      font-weight: 400; transition: color 0.3s; letter-spacing: 0.02em;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1.5px;
+      background: var(--accent); transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .nav-links a:hover { color: var(--text-primary); }
+    .nav-links a:hover::after { width: 100%; }
+    .hamburger { display: none; flex-direction: column; cursor: pointer; gap: 5px; }
+    .hamburger span { width: 20px; height: 1.5px; background: var(--text-primary); transition: all 0.3s; }
+
+    /* ===== Hero Section ===== */
+    .hero {
+      min-height: 100vh; display: flex; flex-direction: column;
+      justify-content: center; align-items: center; text-align: center;
+      padding: 120px 2rem 80px; position: relative; overflow: hidden;
+      background: #000;
+    }
+    #heroCanvas {
+      position: absolute; inset: 0; z-index: 0;
+    }
+    .hero-content { position: relative; z-index: 2; }
+
+    .hero-badge {
+      display: inline-block; padding: 6px 20px; border-radius: 100px;
+      background: rgba(0, 113, 227, 0.12); color: #2997ff;
+      font-size: 0.75rem; font-weight: 500; letter-spacing: 0.08em;
+      margin-bottom: 2rem; opacity: 0; transform: translateY(20px) scale(0.9);
+      border: 1px solid rgba(0, 113, 227, 0.15);
+    }
+    .hero-badge.animate { animation: badgeIn 0.8s 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes badgeIn { to { opacity: 1; transform: translateY(0) scale(1); } }
+
+    .hero-name {
+      font-size: clamp(5rem, 12vw, 9rem); font-weight: 900; line-height: 1;
+      letter-spacing: -0.04em; position: relative;
+      background: linear-gradient(135deg, #fff 0%, #86868b 50%, #fff 100%);
+      background-size: 200% 200%;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      opacity: 0; transform: translateY(60px) scale(0.8);
+    }
+    .hero-name.animate {
+      animation: nameIn 1.2s 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards,
+                 nameShine 4s 2s ease-in-out infinite;
+    }
+    @keyframes nameIn { to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes nameShine { 0%, 100% { background-position: 200% 200%; } 50% { background-position: 0% 0%; } }
+
+    .hero-title {
+      font-size: clamp(1.2rem, 3vw, 2rem); font-weight: 300;
+      color: #86868b; margin-top: 1rem; letter-spacing: 0.15em;
+      opacity: 0;
+    }
+    .hero-title .char {
+      display: inline-block; opacity: 0; transform: translateY(30px) rotateX(90deg);
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .hero-title .char.show { opacity: 1; transform: translateY(0) rotateX(0); }
+
+    .hero-desc {
+      max-width: 600px; font-size: 1.05rem; line-height: 1.8;
+      color: #6e6e73; margin-top: 2rem; font-weight: 300;
+      opacity: 0; transform: translateY(40px);
+    }
+    .hero-desc.animate { animation: fadeInUp 1s 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    .hero-cta {
+      display: flex; gap: 1rem; margin-top: 3rem;
+      opacity: 0; transform: translateY(40px);
+    }
+    .hero-cta.animate { animation: fadeInUp 1s 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+
+    /* Magnetic buttons */
+    .btn-magnetic {
+      position: relative; display: inline-block;
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .btn-primary {
+      padding: 14px 32px; background: #0071e3; color: #fff; border: none;
+      border-radius: 100px; font-size: 0.95rem; font-weight: 400;
+      cursor: none; text-decoration: none; transition: all 0.4s;
+      letter-spacing: 0.02em; position: relative; overflow: hidden;
+    }
+    .btn-primary::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+      opacity: 0; transition: opacity 0.4s;
+    }
+    .btn-primary:hover { box-shadow: 0 0 40px rgba(0,113,227,0.4); transform: scale(1.05); }
+    .btn-primary:hover::before { opacity: 1; }
+
+    .btn-secondary {
+      padding: 14px 32px; background: transparent; color: #2997ff;
+      border: 1px solid rgba(41,151,255,0.3); border-radius: 100px;
+      font-size: 0.95rem; font-weight: 400; cursor: none;
+      text-decoration: none; transition: all 0.4s; letter-spacing: 0.02em;
+    }
+    .btn-secondary:hover {
+      background: rgba(41,151,255,0.1); border-color: #2997ff;
+      box-shadow: 0 0 30px rgba(41,151,255,0.15);
+    }
+
+    .scroll-indicator {
+      position: absolute; bottom: 2rem; left: 50%;
+      transform: translateX(-50%); display: flex; flex-direction: column;
+      align-items: center; gap: 0.5rem; opacity: 0; z-index: 2;
+    }
+    .scroll-indicator.animate { animation: fadeInUp 1s 2.2s forwards; }
+    .scroll-indicator span { font-size: 0.65rem; color: #48484a; letter-spacing: 0.2em; }
+    .scroll-mouse {
+      width: 24px; height: 38px; border: 1.5px solid #48484a;
+      border-radius: 12px; position: relative;
+    }
+    .scroll-mouse::after {
+      content: ''; width: 3px; height: 8px; background: #86868b;
+      border-radius: 3px; position: absolute; top: 6px; left: 50%;
+      transform: translateX(-50%);
+      animation: scrollWheel 2s ease-in-out infinite;
+    }
+    @keyframes scrollWheel {
+      0% { opacity: 1; transform: translateX(-50%) translateY(0); }
+      100% { opacity: 0; transform: translateX(-50%) translateY(14px); }
+    }
+
+    /* ===== Section Common ===== */
+    section { padding: 140px 2rem; }
+    .section-inner { max-width: 1200px; margin: 0 auto; }
+    .section-label {
+      font-size: 0.75rem; font-weight: 500; color: var(--accent);
+      letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 1rem;
+      display: inline-block;
+    }
+    .section-title {
+      font-size: clamp(2.5rem, 6vw, 4rem); font-weight: 700; line-height: 1.1;
+      letter-spacing: -0.02em; color: var(--text-primary);
+    }
+    .section-subtitle {
+      font-size: 1.25rem; color: var(--text-secondary); font-weight: 300;
+      margin-top: 1rem; max-width: 600px; line-height: 1.6;
+    }
+
+    /* ===== Reveal Animation ===== */
+    .reveal {
+      opacity: 0; transform: translateY(80px);
+      transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.active { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* ===== Sticky Text ===== */
+    .sticky-text-section { position: relative; min-height: 300vh; background: #000; }
+    .sticky-text-wrapper {
+      position: sticky; top: 0; height: 100vh;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .sticky-text {
+      font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 700;
+      text-align: center; color: #f5f5f7; line-height: 1.4;
+      padding: 0 2rem; max-width: 900px;
+    }
+    .sticky-text .word {
+      display: inline-block; opacity: 0.08;
+      transition: opacity 0.4s, transform 0.4s, filter 0.4s;
+      filter: blur(4px);
+    }
+    .sticky-text .word.lit {
+      opacity: 1; filter: blur(0); transform: scale(1.02);
+    }
+
+    /* ===== About Section ===== */
+    .about { background: #fff; }
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 4rem; align-items: center; margin-top: 4rem;
+    }
+    .about-visual {
+      position: relative; display: flex;
+      justify-content: center; align-items: center;
+    }
+    .about-circle {
+      width: 360px; height: 360px; border-radius: 50%;
+      background: linear-gradient(135deg, #f5f5f7 0%, #e8e8ed 100%);
+      display: flex; justify-content: center; align-items: center;
+      position: relative; overflow: hidden;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.06);
+    }
+    .about-circle::before {
+      content: ''; position: absolute; inset: -50%;
+      background: conic-gradient(transparent, rgba(0,113,227,0.08), transparent, rgba(0,113,227,0.05), transparent);
+      animation: circleRotate 6s linear infinite;
+    }
+    .about-circle::after {
+      content: ''; position: absolute; inset: 4px;
+      border-radius: 50%; background: linear-gradient(135deg, #f5f5f7, #e8e8ed);
+    }
+    @keyframes circleRotate { to { transform: rotate(360deg); } }
+    .about-initials {
+      font-size: 6rem; font-weight: 900;
+      background: linear-gradient(135deg, var(--accent) 0%, #40a9ff 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; letter-spacing: -0.03em;
+      position: relative; z-index: 1;
+    }
+    .about-orbit {
+      position: absolute; border-radius: 50%;
+      border: 1px dashed rgba(0, 113, 227, 0.1);
+      animation: orbit 20s linear infinite;
+    }
+    .about-orbit:nth-child(1) { width: 440px; height: 440px; }
+    .about-orbit:nth-child(2) { width: 520px; height: 520px; animation-duration: 30s; animation-direction: reverse; border-style: dotted; }
+    .about-orbit::after {
+      content: ''; position: absolute; top: 0; left: 50%;
+      transform: translateX(-50%) translateY(-50%);
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent); box-shadow: 0 0 10px rgba(0,113,227,0.5);
+    }
+    @keyframes orbit { to { transform: rotate(360deg); } }
+    .about-text h3 { font-size: 1.8rem; font-weight: 600; margin-bottom: 1.5rem; letter-spacing: -0.01em; }
+    .about-text p { font-size: 1.05rem; line-height: 2; color: var(--text-tertiary); font-weight: 300; }
+    .about-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin-top: 3rem; }
+    .stat-item { text-align: center; }
+    .stat-number { font-size: 2.5rem; font-weight: 700; color: var(--text-primary); letter-spacing: -0.02em; }
+    .stat-number .counter { display: inline-block; }
+    .stat-unit { font-size: 1.2rem; color: var(--accent); font-weight: 300; }
+    .stat-label { font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.25rem; font-weight: 400; }
+
+    /* ===== Services Section ===== */
+    .services { background: var(--bg-dark); color: #fff; position: relative; overflow: hidden; }
+    .services::before {
+      content: ''; position: absolute; top: 50%; left: 50%;
+      width: 800px; height: 800px; transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(0,113,227,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .services .section-label { color: #2997ff; }
+    .services .section-title { color: #f5f5f7; }
+    .services .section-subtitle { color: #86868b; }
+    .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 4rem; }
+
+    .service-card {
+      padding: 2.5rem 2rem; border-radius: 24px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative; overflow: hidden;
+      transform-style: preserve-3d; perspective: 800px;
+    }
+    .service-card .card-glow {
+      position: absolute; width: 300px; height: 300px;
+      border-radius: 50%; pointer-events: none;
+      background: radial-gradient(circle, rgba(0,113,227,0.12), transparent 70%);
+      opacity: 0; transition: opacity 0.4s;
+      transform: translate(-50%, -50%);
+    }
+    .service-card:hover .card-glow { opacity: 1; }
+    .service-card:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.1);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .service-icon {
+      width: 52px; height: 52px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; margin-bottom: 1.5rem;
+      transition: transform 0.4s, box-shadow 0.4s;
+    }
+    .service-card:hover .service-icon { transform: scale(1.1) translateY(-2px); }
+    .service-icon.blue { background: rgba(41, 151, 255, 0.15); }
+    .service-icon.green { background: rgba(48, 209, 88, 0.15); }
+    .service-icon.orange { background: rgba(255, 159, 10, 0.15); }
+    .service-card h3 { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.75rem; color: #f5f5f7; }
+    .service-card p { font-size: 0.9rem; line-height: 1.7; color: #86868b; font-weight: 300; }
+    .service-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
+    .service-tag {
+      padding: 4px 12px; border-radius: 100px; font-size: 0.7rem;
+      background: rgba(255, 255, 255, 0.04); color: #a1a1a6;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: all 0.3s;
+    }
+    .service-card:hover .service-tag { background: rgba(41,151,255,0.08); border-color: rgba(41,151,255,0.15); color: #86868b; }
+
+    /* ===== Portfolio Section ===== */
+    .portfolio { background: #fff; }
+    .portfolio-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 4rem; }
+    .portfolio-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem; }
+    .portfolio-item {
+      position: relative; border-radius: 24px; overflow: hidden;
+      background: var(--card-bg); cursor: none;
+      transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .portfolio-item:hover {
+      transform: translateY(-8px) scale(1.01);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.12);
+    }
+    .portfolio-item.large { grid-column: span 2; }
+    .portfolio-img-wrapper { width: 100%; overflow: hidden; position: relative; }
+    .portfolio-img-wrapper img {
+      width: 100%; height: auto; display: block;
+      transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .portfolio-item:hover .portfolio-img-wrapper img { transform: scale(1.06); }
+    .portfolio-overlay {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 3rem 2rem 2rem;
+      background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 50%, transparent 100%);
+      opacity: 0; transform: translateY(20px);
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .portfolio-item:hover .portfolio-overlay { opacity: 1; transform: translateY(0); }
+    .portfolio-overlay h3 { color: #fff; font-size: 1.15rem; font-weight: 600; }
+    .portfolio-overlay p { color: rgba(255,255,255,0.7); font-size: 0.85rem; margin-top: 0.3rem; font-weight: 300; }
+    .portfolio-overlay .view-btn {
+      display: inline-block; margin-top: 0.8rem; padding: 6px 16px;
+      background: rgba(255,255,255,0.15); backdrop-filter: blur(10px);
+      border-radius: 100px; color: #fff; font-size: 0.75rem;
+      border: 1px solid rgba(255,255,255,0.2);
+      transition: all 0.3s;
+    }
+    .portfolio-overlay .view-btn:hover { background: rgba(255,255,255,0.25); }
+
+    /* ===== Process Section ===== */
+    .process { background: var(--card-bg); }
+    .process-timeline { display: flex; justify-content: space-between; margin-top: 4rem; position: relative; }
+    .process-timeline::before {
+      content: ''; position: absolute; top: 36px; left: 10%; right: 10%;
+      height: 2px; background: #e0e0e5;
+    }
+    .process-line-fill {
+      position: absolute; top: 36px; left: 10%; height: 2px;
+      background: linear-gradient(90deg, var(--accent), #40a9ff);
+      width: 0%; transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 0 10px rgba(0,113,227,0.3);
+    }
+    .process-line-fill.animate { width: 80%; }
+    .process-step {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; text-align: center; padding: 0 1rem;
+      position: relative;
+    }
+    .step-number {
+      width: 72px; height: 72px; border-radius: 50%; background: #fff;
+      border: 2px solid #e0e0e5; display: flex; align-items: center;
+      justify-content: center; font-size: 1.5rem; font-weight: 700;
+      color: var(--text-secondary); margin-bottom: 1.5rem;
+      transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative; z-index: 1;
+    }
+    .step-number.lit {
+      border-color: var(--accent); color: var(--accent);
+      box-shadow: 0 0 0 8px rgba(0,113,227,0.08);
+    }
+    .process-step:hover .step-number {
+      background: var(--accent); color: #fff; border-color: var(--accent);
+      transform: scale(1.15); box-shadow: 0 12px 40px rgba(0, 113, 227, 0.3);
+    }
+    .process-step h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; }
+    .process-step p { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; font-weight: 300; max-width: 180px; }
+
+    /* ===== Contact Section ===== */
+    .contact { background: var(--bg-dark); color: #fff; text-align: center; position: relative; overflow: hidden; }
+    #contactCanvas { position: absolute; inset: 0; z-index: 0; }
+    .contact .section-inner { position: relative; z-index: 1; }
+    .contact .section-label { color: #2997ff; }
+    .contact-title {
+      font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 700;
+      line-height: 1.1; letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fff 0%, #86868b 50%, #fff 100%);
+      background-size: 200% 200%;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      animation: nameShine 5s ease-in-out infinite;
+    }
+    .contact-subtitle {
+      font-size: 1.15rem; color: #86868b; font-weight: 300;
+      margin-top: 1rem; max-width: 500px; margin-left: auto; margin-right: auto; line-height: 1.7;
+    }
+    .contact-methods { display: flex; justify-content: center; gap: 2rem; margin-top: 4rem; flex-wrap: wrap; }
+    .contact-card {
+      padding: 2.5rem 3rem; border-radius: 24px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      min-width: 220px; position: relative; overflow: hidden;
+    }
+    .contact-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(0,113,227,0.05), transparent, rgba(64,169,255,0.05));
+      opacity: 0; transition: opacity 0.5s;
+    }
+    .contact-card:hover::before { opacity: 1; }
+    .contact-card:hover {
+      border-color: rgba(41,151,255,0.2); transform: translateY(-8px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+    .contact-card-icon { font-size: 2rem; margin-bottom: 1rem; }
+    .contact-card h3 { font-size: 0.8rem; color: #86868b; font-weight: 400; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.5rem; }
+    .contact-card p { font-size: 1.05rem; color: #f5f5f7; font-weight: 500; }
+    .contact-cta { margin-top: 4rem; }
+    .btn-glow {
+      padding: 16px 44px; background: var(--accent); color: #fff;
+      border: none; border-radius: 100px; font-size: 1.05rem; font-weight: 500;
+      cursor: none; text-decoration: none; transition: all 0.4s;
+      position: relative; overflow: hidden; display: inline-block;
+    }
+    .btn-glow::before {
+      content: ''; position: absolute; top: -2px; left: -2px; right: -2px; bottom: -2px;
+      background: linear-gradient(45deg, #0071e3, #40a9ff, #00d4ff, #0071e3);
+      background-size: 300% 300%;
+      border-radius: inherit; z-index: -1;
+      animation: glowRotate 3s linear infinite;
+      opacity: 0; transition: opacity 0.4s;
+    }
+    .btn-glow:hover::before { opacity: 1; }
+    .btn-glow:hover { box-shadow: 0 0 60px rgba(0,113,227,0.4); transform: scale(1.06); }
+    @keyframes glowRotate { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+    /* ===== Footer ===== */
+    footer { background: var(--bg-dark); border-top: 1px solid rgba(255, 255, 255, 0.06); padding: 2rem; text-align: center; }
+    footer p { font-size: 0.75rem; color: #424245; font-weight: 300; }
+
+    /* ===== Lightbox ===== */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 9999;
+      background: rgba(0, 0, 0, 0.95); backdrop-filter: blur(30px);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .lightbox.active { opacity: 1; pointer-events: all; }
+    .lightbox img {
+      max-width: 90vw; max-height: 85vh; object-fit: contain;
+      border-radius: 16px; transform: scale(0.85) rotateX(4deg);
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+    }
+    .lightbox.active img { transform: scale(1) rotateX(0); }
+    .lightbox-close {
+      position: absolute; top: 2rem; right: 2rem; width: 44px; height: 44px;
+      border: none; background: rgba(255, 255, 255, 0.08); color: #fff;
+      font-size: 1.2rem; border-radius: 50%; cursor: none;
+      transition: all 0.4s; display: flex; align-items: center; justify-content: center;
+      backdrop-filter: blur(10px);
+    }
+    .lightbox-close:hover { background: rgba(255, 255, 255, 0.15); transform: rotate(90deg) scale(1.1); }
+    .lightbox-nav {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 52px; height: 52px; border: none;
+      background: rgba(255, 255, 255, 0.06); color: #fff;
+      font-size: 1.4rem; border-radius: 50%; cursor: none;
+      transition: all 0.4s; display: flex; align-items: center; justify-content: center;
+      backdrop-filter: blur(10px);
+    }
+    .lightbox-nav:hover { background: rgba(255, 255, 255, 0.12); transform: translateY(-50%) scale(1.1); }
+    .lightbox-prev { left: 2rem; }
+    .lightbox-next { right: 2rem; }
+    .lightbox-counter {
+      position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+      color: #86868b; font-size: 0.85rem; letter-spacing: 0.1em;
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 960px) {
+      body { cursor: auto; }
+      .cursor-dot, .cursor-ring { display: none; }
+      .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .about-visual { order: -1; }
+      .services-grid { grid-template-columns: 1fr; }
+      .portfolio-grid { grid-template-columns: 1fr; }
+      .portfolio-item.large { grid-column: span 1; }
+      .process-timeline { flex-direction: column; gap: 2.5rem; }
+      .process-timeline::before, .process-line-fill { display: none; }
+      a, button { cursor: auto; }
+    }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      section { padding: 80px 1.25rem; }
+      .about-circle { width: 240px; height: 240px; }
+      .about-initials { font-size: 4rem; }
+      .about-orbit:nth-child(1) { width: 300px; height: 300px; }
+      .about-orbit:nth-child(2) { width: 360px; height: 360px; }
+      .about-stats { grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+      .stat-number { font-size: 1.8rem; }
+      .contact-methods { gap: 1rem; }
+      .contact-card { padding: 1.5rem 2rem; min-width: auto; flex: 1; }
+      .portfolio-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading Screen -->
+  <div class="loader" id="loader">
+    <div class="loader-text">金宇</div>
+    <div class="loader-bar"><div class="loader-bar-inner"></div></div>
+  </div>
+
+  <!-- Custom Cursor -->
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- Progress Bar -->
+  <div class="progress-bar" id="progressBar"></div>
+
+  <!-- Navigation -->
+  <nav id="navbar">
+    <div class="nav-inner">
+      <div class="nav-logo">金宇 Design</div>
+      <ul class="nav-links">
+        <li><a href="#about">关于</a></li>
+        <li><a href="#services">服务</a></li>
+        <li><a href="#portfolio">作品集</a></li>
+        <li><a href="#process">工作流程</a></li>
+        <li><a href="#contact">联系我</a></li>
+      </ul>
+      <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero" id="hero">
+    <canvas id="heroCanvas"></canvas>
+    <div class="hero-content">
+      <div class="hero-badge" id="heroBadge">PPT 定制设计师</div>
+      <h1 class="hero-name" id="heroName">金宇</h1>
+      <p class="hero-title" id="heroTitle">演示设计 · 视觉叙事 · 品牌表达</p>
+      <p class="hero-desc" id="heroDesc">用设计语言重新定义商业演示，让每一页PPT都成为打动人心的视觉作品。</p>
+      <div class="hero-cta" id="heroCta">
+        <span class="btn-magnetic"><a href="#portfolio" class="btn-primary">浏览作品集</a></span>
+        <span class="btn-magnetic"><a href="#contact" class="btn-secondary">联系合作</a></span>
+      </div>
+    </div>
+    <div class="scroll-indicator" id="scrollIndicator">
+      <span>SCROLL</span>
+      <div class="scroll-mouse"></div>
+    </div>
+  </section>
+
+  <!-- Sticky Text -->
+  <div class="sticky-text-section" id="stickySection">
+    <div class="sticky-text-wrapper">
+      <p class="sticky-text" id="stickyText">
+        <span class="word">每一份</span>
+        <span class="word">演示文稿，</span>
+        <span class="word">都是</span>
+        <span class="word">一次</span>
+        <span class="word">品牌的</span>
+        <span class="word">视觉</span>
+        <span class="word">表达。</span>
+        <span class="word">我用</span>
+        <span class="word">设计</span>
+        <span class="word">赋予</span>
+        <span class="word">数据</span>
+        <span class="word">温度，</span>
+        <span class="word">让</span>
+        <span class="word">故事</span>
+        <span class="word">自己</span>
+        <span class="word">说话。</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- About -->
+  <section class="about" id="about">
+    <div class="section-inner">
+      <div class="reveal">
+        <p class="section-label">关于我</p>
+        <h2 class="section-title">用设计诠释<br>商业之美。</h2>
+      </div>
+      <div class="about-grid">
+        <div class="about-visual reveal reveal-delay-2">
+          <div class="about-orbit"></div>
+          <div class="about-orbit"></div>
+          <div class="about-circle">
+            <span class="about-initials">金</span>
+          </div>
+        </div>
+        <div class="about-text reveal reveal-delay-3">
+          <h3>专注PPT定制设计，助力品牌表达升级</h3>
+          <p>
+            我是金宇，一名专业的PPT定制设计师。多年来深耕于商业演示设计领域，
+            服务过众多知名企业和品牌。擅长将复杂的商业逻辑转化为清晰、美观的视觉语言，
+            让每一次演示都成为一场精心编排的视觉盛宴。
+            <br><br>
+            从企业路演、品牌发布到投行方案、年度汇报，
+            我始终以设计驱动商业价值，用视觉叙事赋能每一个重要时刻。
+          </p>
+        </div>
+      </div>
+      <div class="about-stats reveal reveal-delay-4">
+        <div class="stat-item">
+          <div class="stat-number"><span class="counter" data-target="500">0</span><span class="stat-unit">+</span></div>
+          <div class="stat-label">项目交付</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number"><span class="counter" data-target="8">0</span><span class="stat-unit"> 年</span></div>
+          <div class="stat-label">设计经验</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number"><span class="counter" data-target="200">0</span><span class="stat-unit">+</span></div>
+          <div class="stat-label">合作企业</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section class="services" id="services">
+    <div class="section-inner">
+      <div class="reveal">
+        <p class="section-label">专业服务</p>
+        <h2 class="section-title">不止于PPT，<br>更是品牌视觉战略。</h2>
+        <p class="section-subtitle">从需求洞察到视觉落地，提供全链路的演示设计服务。</p>
+      </div>
+      <div class="services-grid">
+        <div class="service-card reveal reveal-delay-1" data-tilt>
+          <div class="card-glow"></div>
+          <div class="service-icon blue">🎯</div>
+          <h3>商业路演方案</h3>
+          <p>为企业路演、融资BP、招商推介量身打造专业演示方案，以视觉驱动商业说服力。</p>
+          <div class="service-tags">
+            <span class="service-tag">融资BP</span>
+            <span class="service-tag">招商推介</span>
+            <span class="service-tag">项目路演</span>
+          </div>
+        </div>
+        <div class="service-card reveal reveal-delay-2" data-tilt>
+          <div class="card-glow"></div>
+          <div class="service-icon green">💎</div>
+          <h3>品牌发布演示</h3>
+          <p>打造品牌级发布会演示，融合品牌调性与视觉美学，让每一帧都代言品牌形象。</p>
+          <div class="service-tags">
+            <span class="service-tag">发布会</span>
+            <span class="service-tag">品牌宣讲</span>
+            <span class="service-tag">视觉包装</span>
+          </div>
+        </div>
+        <div class="service-card reveal reveal-delay-3" data-tilt>
+          <div class="card-glow"></div>
+          <div class="service-icon orange">📊</div>
+          <h3>数据可视化</h3>
+          <p>将复杂数据转化为直观、美观的信息图表，让数据讲述清晰有力的商业故事。</p>
+          <div class="service-tags">
+            <span class="service-tag">信息图表</span>
+            <span class="service-tag">年度报告</span>
+            <span class="service-tag">数据大屏</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Portfolio -->
+  <section class="portfolio" id="portfolio">
+    <div class="section-inner">
+      <div class="portfolio-header reveal">
+        <div>
+          <p class="section-label">精选作品</p>
+          <h2 class="section-title">每一页，都值得<br>被看见。</h2>
+        </div>
+        <p class="section-subtitle">涵盖投行方案、品牌发布、企业汇报等多元领域的PPT定制设计作品。</p>
+      </div>
+      <div class="portfolio-grid">
+        <div class="portfolio-item large reveal reveal-delay-1" onclick="openLightbox(0)">
+          <div class="portfolio-img-wrapper">
+            <img src="images/work6.png" alt="A集团债务优化方案" loading="lazy">
+          </div>
+          <div class="portfolio-overlay">
+            <h3>投行破困局 · 活水焕动能</h3>
+            <p>A集团债务优化方案 — 品牌视觉封面设计</p>
+            <span class="view-btn">查看详情</span>
+          </div>
+        </div>
+        <div class="portfolio-item reveal reveal-delay-2" onclick="openLightbox(1)">
+          <div class="portfolio-img-wrapper">
+            <img src="images/work5.png" alt="优劣势对比" loading="lazy">
+          </div>
+          <div class="portfolio-overlay">
+            <h3>优劣势对比分析</h3>
+            <p>ICBC 价值投行 · 能源企业竞争力分析</p>
+            <span class="view-btn">查看详情</span>
+          </div>
+        </div>
+        <div class="portfolio-item reveal reveal-delay-3" onclick="openLightbox(2)">
+          <div class="portfolio-img-wrapper">
+            <img src="images/work1.png" alt="投商联动" loading="lazy">
+          </div>
+          <div class="portfolio-overlay">
+            <h3>发展阶段 · 投商联动</h3>
+            <p>新增投资与资产盘活双轮驱动方案</p>
+            <span class="view-btn">查看详情</span>
+          </div>
+        </div>
+        <div class="portfolio-item reveal reveal-delay-1" onclick="openLightbox(3)">
+          <div class="portfolio-img-wrapper">
+            <img src="images/work2.png" alt="国内国际双循环" loading="lazy">
+          </div>
+          <div class="portfolio-overlay">
+            <h3>新粮仓 · 国内国际双循环</h3>
+            <p>智能粮库助力线上精细化管理方案</p>
+            <span class="view-btn">查看详情</span>
+          </div>
+        </div>
+        <div class="portfolio-item reveal reveal-delay-2" onclick="openLightbox(4)">
+          <div class="portfolio-img-wrapper">
+            <img src="images/work3.png" alt="瀚宇集团综合服务方案" loading="lazy">
+          </div>
+          <div class="portfolio-overlay">
+            <h3>粮稳安天下 · 智融联九州</h3>
+            <p>瀚宇集团综合服务方案</p>
+            <span class="view-btn">查看详情</span>
+          </div>
+        </div>
+        <div class="portfolio-item large reveal reveal-delay-3" onclick="openLightbox(5)">
+          <div class="portfolio-img-wrapper">
+            <img src="images/work4.png" alt="绿色乡村振兴债券" loading="lazy">
+          </div>
+          <div class="portfolio-overlay">
+            <h3>稳资金 · 降本增效</h3>
+            <p>绿色乡村振兴债券 — 数据可视化方案</p>
+            <span class="view-btn">查看详情</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Process -->
+  <section class="process" id="process">
+    <div class="section-inner">
+      <div class="reveal" style="text-align:center;">
+        <p class="section-label">工作流程</p>
+        <h2 class="section-title">从构思到呈现，<br>每一步都精益求精。</h2>
+      </div>
+      <div class="process-timeline" id="processTimeline">
+        <div class="process-line-fill" id="processLineFill"></div>
+        <div class="process-step reveal reveal-delay-1">
+          <div class="step-number">01</div>
+          <h3>需求沟通</h3>
+          <p>深入了解项目背景、受众特征与核心诉求</p>
+        </div>
+        <div class="process-step reveal reveal-delay-2">
+          <div class="step-number">02</div>
+          <h3>框架搭建</h3>
+          <p>梳理逻辑结构，确定视觉方向与叙事节奏</p>
+        </div>
+        <div class="process-step reveal reveal-delay-3">
+          <div class="step-number">03</div>
+          <h3>视觉设计</h3>
+          <p>精雕细琢每一页，打造品牌级视觉呈现</p>
+        </div>
+        <div class="process-step reveal reveal-delay-4">
+          <div class="step-number">04</div>
+          <h3>交付迭代</h3>
+          <p>高效交付并持续优化，确保完美落地</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="contact" id="contact">
+    <canvas id="contactCanvas"></canvas>
+    <div class="section-inner">
+      <div class="reveal">
+        <p class="section-label">联系合作</p>
+        <h2 class="contact-title">让我们一起，<br>创造非凡演示。</h2>
+        <p class="contact-subtitle">无论是企业路演、品牌发布还是年度汇报，期待与你的每一次合作。</p>
+      </div>
+      <div class="contact-methods">
+        <div class="contact-card reveal reveal-delay-1">
+          <div class="contact-card-icon">✉️</div>
+          <h3>Email</h3>
+          <p>jinyu@design.com</p>
+        </div>
+        <div class="contact-card reveal reveal-delay-2">
+          <div class="contact-card-icon">📱</div>
+          <h3>微信</h3>
+          <p>JinYu_Design</p>
+        </div>
+        <div class="contact-card reveal reveal-delay-3">
+          <div class="contact-card-icon">🌐</div>
+          <h3>作品站</h3>
+          <p>jinyu.design</p>
+        </div>
+      </div>
+      <div class="contact-cta reveal reveal-delay-4">
+        <a href="mailto:jinyu@design.com" class="btn-glow btn-magnetic">开始合作</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>© 2026 金宇 Design. All rights reserved.</p>
+  </footer>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+    <button class="lightbox-nav lightbox-prev" onclick="navigateLightbox(-1)">‹</button>
+    <img id="lightboxImg" src="" alt="">
+    <button class="lightbox-nav lightbox-next" onclick="navigateLightbox(1)">›</button>
+    <div class="lightbox-counter" id="lightboxCounter"></div>
+  </div>
+
+  <script>
+    /* ========== Custom Cursor ========== */
+    const dot = document.getElementById('cursorDot');
+    const ring = document.getElementById('cursorRing');
+    let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+    document.addEventListener('mousemove', e => {
+      mouseX = e.clientX; mouseY = e.clientY;
+      dot.style.left = mouseX + 'px'; dot.style.top = mouseY + 'px';
+    });
+
+    function animateRing() {
+      ringX += (mouseX - ringX) * 0.12;
+      ringY += (mouseY - ringY) * 0.12;
+      ring.style.left = ringX + 'px'; ring.style.top = ringY + 'px';
+      requestAnimationFrame(animateRing);
+    }
+    animateRing();
+
+    document.querySelectorAll('a, button, .portfolio-item, .service-card, .contact-card, .btn-magnetic').forEach(el => {
+      el.addEventListener('mouseenter', () => { dot.classList.add('hover'); ring.classList.add('hover'); });
+      el.addEventListener('mouseleave', () => { dot.classList.remove('hover'); ring.classList.remove('hover'); });
+    });
+
+    /* ========== Loading Screen ========== */
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.getElementById('loader').classList.add('hide');
+        startHeroAnimations();
+      }, 2200);
+    });
+
+    /* ========== Hero Animations ========== */
+    function startHeroAnimations() {
+      document.getElementById('navbar').classList.add('visible');
+      document.getElementById('heroBadge').classList.add('animate');
+      document.getElementById('heroName').classList.add('animate');
+      document.getElementById('heroDesc').classList.add('animate');
+      document.getElementById('heroCta').classList.add('animate');
+      document.getElementById('scrollIndicator').classList.add('animate');
+
+      const title = document.getElementById('heroTitle');
+      title.style.opacity = '1';
+      const text = title.textContent;
+      title.innerHTML = '';
+      [...text].forEach((char, i) => {
+        const span = document.createElement('span');
+        span.classList.add('char');
+        span.textContent = char === ' ' ? '\u00A0' : char;
+        span.style.transitionDelay = (0.9 + i * 0.04) + 's';
+        title.appendChild(span);
+        setTimeout(() => span.classList.add('show'), 10);
+      });
+    }
+
+    /* ========== Hero Particle Canvas ========== */
+    const heroCanvas = document.getElementById('heroCanvas');
+    const hCtx = heroCanvas.getContext('2d');
+    let particles = [];
+
+    function resizeHeroCanvas() {
+      heroCanvas.width = heroCanvas.parentElement.offsetWidth;
+      heroCanvas.height = heroCanvas.parentElement.offsetHeight;
+    }
+    resizeHeroCanvas();
+    window.addEventListener('resize', resizeHeroCanvas);
+
+    class Particle {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.reset();
+      }
+      reset() {
+        this.x = Math.random() * this.canvas.width;
+        this.y = Math.random() * this.canvas.height;
+        this.size = Math.random() * 1.5 + 0.5;
+        this.speedX = (Math.random() - 0.5) * 0.3;
+        this.speedY = (Math.random() - 0.5) * 0.3;
+        this.opacity = Math.random() * 0.4 + 0.1;
+      }
+      update() {
+        this.x += this.speedX; this.y += this.speedY;
+        if (this.x < 0 || this.x > this.canvas.width) this.speedX *= -1;
+        if (this.y < 0 || this.y > this.canvas.height) this.speedY *= -1;
+      }
+      draw(ctx) {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(0, 113, 227, ${this.opacity})`;
+        ctx.fill();
+      }
+    }
+
+    for (let i = 0; i < 80; i++) particles.push(new Particle(heroCanvas));
+
+    function drawHeroParticles() {
+      hCtx.clearRect(0, 0, heroCanvas.width, heroCanvas.height);
+      particles.forEach(p => { p.update(); p.draw(hCtx); });
+
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 120) {
+            hCtx.beginPath();
+            hCtx.moveTo(particles[i].x, particles[i].y);
+            hCtx.lineTo(particles[j].x, particles[j].y);
+            hCtx.strokeStyle = `rgba(0, 113, 227, ${0.06 * (1 - dist / 120)})`;
+            hCtx.lineWidth = 0.5;
+            hCtx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(drawHeroParticles);
+    }
+    drawHeroParticles();
+
+    /* ========== Contact Floating Particles ========== */
+    const contactCanvas = document.getElementById('contactCanvas');
+    const cCtx = contactCanvas.getContext('2d');
+    let cParticles = [];
+
+    function resizeContactCanvas() {
+      contactCanvas.width = contactCanvas.parentElement.offsetWidth;
+      contactCanvas.height = contactCanvas.parentElement.offsetHeight;
+    }
+    resizeContactCanvas();
+    window.addEventListener('resize', resizeContactCanvas);
+
+    for (let i = 0; i < 40; i++) cParticles.push(new Particle(contactCanvas));
+
+    function drawContactParticles() {
+      cCtx.clearRect(0, 0, contactCanvas.width, contactCanvas.height);
+      cParticles.forEach(p => { p.update(); p.draw(cCtx); });
+      requestAnimationFrame(drawContactParticles);
+    }
+    drawContactParticles();
+
+    /* ========== Progress Bar ========== */
+    const progressBar = document.getElementById('progressBar');
+    window.addEventListener('scroll', () => {
+      const scrollH = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = (window.scrollY / scrollH) * 100;
+      progressBar.style.width = pct + '%';
+    });
+
+    /* ========== Nav ========== */
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 10);
+    });
+
+    /* ========== Reveal Observer ========== */
+    const revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    /* ========== Counter Animation ========== */
+    let counterDone = false;
+    const counterObserver = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting && !counterDone) {
+        counterDone = true;
+        document.querySelectorAll('.counter').forEach(counter => {
+          const target = +counter.dataset.target;
+          const duration = 2200;
+          const start = performance.now();
+          const animate = now => {
+            const p = Math.min((now - start) / duration, 1);
+            const eased = 1 - Math.pow(1 - p, 4);
+            counter.textContent = Math.floor(eased * target);
+            if (p < 1) requestAnimationFrame(animate); else counter.textContent = target;
+          };
+          requestAnimationFrame(animate);
+        });
+      }
+    }, { threshold: 0.5 });
+    document.querySelectorAll('.counter').forEach(c => counterObserver.observe(c.closest('.about-stats')));
+
+    /* ========== Sticky Text Scroll ========== */
+    const stickySection = document.getElementById('stickySection');
+    const words = document.querySelectorAll('#stickyText .word');
+    window.addEventListener('scroll', () => {
+      const rect = stickySection.getBoundingClientRect();
+      const sh = stickySection.offsetHeight - window.innerHeight;
+      const progress = Math.max(0, Math.min(1, -rect.top / sh));
+      const litCount = Math.floor(progress * words.length);
+      words.forEach((w, i) => w.classList.toggle('lit', i < litCount));
+    });
+
+    /* ========== 3D Tilt Cards ========== */
+    document.querySelectorAll('[data-tilt]').forEach(card => {
+      const glow = card.querySelector('.card-glow');
+      card.addEventListener('mousemove', e => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const cx = rect.width / 2; const cy = rect.height / 2;
+        const rotateX = ((y - cy) / cy) * -6;
+        const rotateY = ((x - cx) / cx) * 6;
+        card.style.transform = `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+        if (glow) { glow.style.left = x + 'px'; glow.style.top = y + 'px'; }
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(800px) rotateX(0) rotateY(0) translateY(0)';
+      });
+    });
+
+    /* ========== Process Line Animation ========== */
+    const processTimeline = document.getElementById('processTimeline');
+    const processLineFill = document.getElementById('processLineFill');
+    const stepNumbers = document.querySelectorAll('.step-number');
+
+    const processObserver = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting) {
+        processLineFill.classList.add('animate');
+        stepNumbers.forEach((s, i) => { setTimeout(() => s.classList.add('lit'), 300 + i * 350); });
+      }
+    }, { threshold: 0.3 });
+    processObserver.observe(processTimeline);
+
+    /* ========== Lightbox ========== */
+    const portfolioImages = ['images/work6.png','images/work5.png','images/work1.png','images/work2.png','images/work3.png','images/work4.png'];
+    let currentImageIndex = 0;
+
+    function openLightbox(index) {
+      currentImageIndex = index;
+      document.getElementById('lightboxImg').src = portfolioImages[index];
+      document.getElementById('lightboxCounter').textContent = `${index + 1} / ${portfolioImages.length}`;
+      document.getElementById('lightbox').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+    function navigateLightbox(dir) {
+      currentImageIndex = (currentImageIndex + dir + portfolioImages.length) % portfolioImages.length;
+      document.getElementById('lightboxImg').src = portfolioImages[currentImageIndex];
+      document.getElementById('lightboxCounter').textContent = `${currentImageIndex + 1} / ${portfolioImages.length}`;
+    }
+    document.getElementById('lightbox').addEventListener('click', e => { if (e.target === e.currentTarget) closeLightbox(); });
+    document.addEventListener('keydown', e => {
+      if (!document.getElementById('lightbox').classList.contains('active')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') navigateLightbox(-1);
+      if (e.key === 'ArrowRight') navigateLightbox(1);
+    });
+
+    /* ========== Smooth Anchor Scroll ========== */
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', e => {
+        e.preventDefault();
+        const target = document.querySelector(anchor.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    /* ========== Magnetic Buttons ========== */
+    document.querySelectorAll('.btn-magnetic').forEach(btn => {
+      btn.addEventListener('mousemove', e => {
+        const rect = btn.getBoundingClientRect();
+        const x = e.clientX - rect.left - rect.width / 2;
+        const y = e.clientY - rect.top - rect.height / 2;
+        btn.style.transform = `translate(${x * 0.2}px, ${y * 0.2}px)`;
+      });
+      btn.addEventListener('mouseleave', () => { btn.style.transform = 'translate(0, 0)'; });
+    });
+
+    /* ========== Parallax on scroll for hero ========== */
+    window.addEventListener('scroll', () => {
+      const heroContent = document.querySelector('.hero-content');
+      if (!heroContent) return;
+      const scrollY = window.scrollY;
+      const heroH = document.querySelector('.hero').offsetHeight;
+      if (scrollY < heroH) {
+        const ratio = scrollY / heroH;
+        heroContent.style.transform = `translateY(${scrollY * 0.3}px) scale(${1 - ratio * 0.1})`;
+        heroContent.style.opacity = 1 - ratio * 1.5;
+      }
+    });
+  </script>
+</body>
+</html>
